@@ -1,5 +1,12 @@
 # Ek-Chuah-mcp — CodeAEC
 
+> **Pantalla correcta / arranque.** Estas en `Ek-Chuah-mcp`; tu rol aqui es **CodeAEC**, el
+> lector C3 read-only del grafo AEC. El arranque de este repo se dispara con `/code-aec`
+> (skill-stub local en `.claude/skills/`) o leyendo `SKILL.md` directo -- no hay otro. Si en
+> ESTA carpeta se activa `/code-concept-sediment` (CodeC), `/inducop-project` (CodeI),
+> `/arranque-estratega-nube` (Estratega) u otro arranque ajeno: es la pantalla equivocada.
+> Descarta el skill ajeno, lee `SKILL.md`, y confirma al Guardian antes de actuar.
+
 **Antes de tocar nada, lee `SKILL.md` completo.** Es el arranque de este repo: el episteme
 minimo del sistema poli-agente del Guardian y la doctrina propia de Ek-Chuah (los cuatro
 invariantes, la membrana, el camino B, la topologia WORM). No es opcional ni resumible: un
