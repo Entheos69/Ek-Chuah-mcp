@@ -23,7 +23,7 @@ replicado (aec_log). Reconstruccion: projection_build.py (CLI o boot).
 
 Uso:
   python server.py
-  DATABASE_URL=postgresql://... OPENAI_API_KEY=... python server.py
+  DATABASE_URL=postgresql://... GEMINI_API_KEY=... python server.py
   AEC_REBUILD_ON_BOOT=1 python server.py   # reconstruye graph_aec de aec_log al arrancar
 """
 import json
