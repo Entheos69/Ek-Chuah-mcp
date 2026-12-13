@@ -52,10 +52,22 @@ async def app_lifespan(server):
     engine = get_engine()
     if os.environ.get("AEC_REBUILD_ON_BOOT") == "1":
         # camino B: la proyeccion es regenerable del log replicado.
+        # Fail-safe: el boot-rebuild NUNCA debe tumbar el lector ni borrar vectores que no
+        # puede reponer. Si falla (p.ej. GEMINI_API_KEY inactiva -> rebuild_projection aborta
+        # ANTES de truncar), se loguea fuerte y se sigue sirviendo la proyeccion existente
+        # intacta (degradacion limpia) en vez de flapear por healthcheck. En operacion normal
+        # (camino B realineado) los vectores los pone 'ingesta --nube', no este arranque:
+        # el boot-rebuild es solo bootstrap/reparacion y exige rol con escritura (no el rol
+        # read-only del lector). Dejarlo en '1' en el servicio lector es riesgo de membrana.
         from projection_build import ensure_schema, rebuild_projection
-        ensure_schema(engine)
-        rebuild_projection(engine, with_embeddings=True)
-        logger.info("graph_aec reconstruido de aec_log al arrancar")
+        try:
+            ensure_schema(engine)
+            rebuild_projection(engine, with_embeddings=True)
+            logger.info("graph_aec reconstruido de aec_log al arrancar")
+        except Exception:
+            logger.exception(
+                "AEC_REBUILD_ON_BOOT=1 fallo: se sirve la proyeccion EXISTENTE sin "
+                "reconstruir (no se trunco nada). Revisa GEMINI_API_KEY / salud de Gemini.")
     yield {"engine": engine}
     dispose_engine()
 

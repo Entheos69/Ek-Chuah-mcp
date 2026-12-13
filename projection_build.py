@@ -133,7 +133,22 @@ def _iter_log(cx):
 # ════════════════════════════════════════════════════════════════
 
 def rebuild_projection(engine, with_embeddings: bool = True) -> dict:
-    """Trunca _TABLAS_PROYECCION y las reconstruye de aec_log. Idempotente/determinista."""
+    """Trunca _TABLAS_PROYECCION y las reconstruye de aec_log. Idempotente/determinista.
+
+    Fail-safe (incidente con_vector:0/176, 2026-12-13): si se piden embeddings pero el
+    embedder no esta disponible (GEMINI_API_KEY ausente/inactiva), ABORTA ANTES de truncar.
+    El rebuild es destructivo-primero (TRUNCATE afirmacion borra los vectores que ya puso
+    ingesta --nube) y recien despues re-embebe; correrlo sin poder re-embeber dejaria el
+    corpus entero sin vector y aec_search caeria a ILIKE. No se destruye lo que no se puede
+    reponer: para un rebuild estructural sin vectores hay que pedir --no-embeddings explicito.
+    """
+    if with_embeddings and not embeddings.available():
+        raise RuntimeError(
+            "rebuild con embeddings pedido pero el embedder no esta disponible "
+            "(GEMINI_API_KEY ausente/inactiva): abortado ANTES de truncar, el corpus "
+            "existente queda intacto. Para un rebuild estructural sin vectores pasa "
+            "--no-embeddings de forma explicita."
+        )
     with engine.begin() as cx:
         cx.execute(text("TRUNCATE " + ", ".join(_TABLAS_PROYECCION)))
         for ev in _iter_log(cx):
