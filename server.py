@@ -23,7 +23,7 @@ replicado (aec_log). Reconstruccion: projection_build.py (CLI o boot).
 
 Uso:
   python server.py
-  DATABASE_URL=postgresql://... GEMINI_API_KEY=... python server.py
+  DATABASE_URL=postgresql://... AEC_API_KEY=... python server.py
   AEC_REBUILD_ON_BOOT=1 python server.py   # reconstruye graph_aec de aec_log al arrancar
 """
 import json
@@ -53,7 +53,7 @@ async def app_lifespan(server):
     if os.environ.get("AEC_REBUILD_ON_BOOT") == "1":
         # camino B: la proyeccion es regenerable del log replicado.
         # Fail-safe: el boot-rebuild NUNCA debe tumbar el lector ni borrar vectores que no
-        # puede reponer. Si falla (p.ej. GEMINI_API_KEY inactiva -> rebuild_projection aborta
+        # puede reponer. Si falla (p.ej. AEC_API_KEY inactiva -> rebuild_projection aborta
         # ANTES de truncar), se loguea fuerte y se sigue sirviendo la proyeccion existente
         # intacta (degradacion limpia) en vez de flapear por healthcheck. En operacion normal
         # (camino B realineado) los vectores los pone 'ingesta --nube', no este arranque:
@@ -67,7 +67,7 @@ async def app_lifespan(server):
         except Exception:
             logger.exception(
                 "AEC_REBUILD_ON_BOOT=1 fallo: se sirve la proyeccion EXISTENTE sin "
-                "reconstruir (no se trunco nada). Revisa GEMINI_API_KEY / salud de Gemini.")
+                "reconstruir (no se trunco nada). Revisa AEC_API_KEY / salud de Gemini.")
     yield {"engine": engine}
     dispose_engine()
 

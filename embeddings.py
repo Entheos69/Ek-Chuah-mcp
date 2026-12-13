@@ -22,7 +22,11 @@ import os
 
 logger = logging.getLogger(__name__)
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+# Rename 2026-12-13 (Guardian): la llave canonica es AEC_API_KEY. Se mantiene
+# GEMINI_API_KEY como ALIAS DEPRECADO para transicion. El incidente con_vector:0/176
+# fue exactamente esto: el entorno (Railway) se renombro a AEC_API_KEY mientras el codigo
+# seguia leyendo el nombre viejo -> available()=False -> el boot-rebuild truncó sin embeber.
+API_KEY = os.environ.get("AEC_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
 EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")
 EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", "1536"))
 
@@ -37,12 +41,12 @@ def _get_client():
     global _client
     if _client is None:
         from google import genai
-        _client = genai.Client(api_key=GEMINI_API_KEY)
+        _client = genai.Client(api_key=API_KEY)
     return _client
 
 
 def available() -> bool:
-    return bool(GEMINI_API_KEY)
+    return bool(API_KEY)
 
 
 def embed(text: str, task: str) -> list | None:
@@ -50,7 +54,7 @@ def embed(text: str, task: str) -> list | None:
 
     task: TASK_DOCUMENT (indexar afirmaciones) | TASK_QUERY (buscar).
     """
-    if not GEMINI_API_KEY:
+    if not API_KEY:
         return None
     text = (text or "").strip()
     if not text:

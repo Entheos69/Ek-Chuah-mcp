@@ -136,7 +136,7 @@ def rebuild_projection(engine, with_embeddings: bool = True) -> dict:
     """Trunca _TABLAS_PROYECCION y las reconstruye de aec_log. Idempotente/determinista.
 
     Fail-safe (incidente con_vector:0/176, 2026-12-13): si se piden embeddings pero el
-    embedder no esta disponible (GEMINI_API_KEY ausente/inactiva), ABORTA ANTES de truncar.
+    embedder no esta disponible (AEC_API_KEY ausente/inactiva), ABORTA ANTES de truncar.
     El rebuild es destructivo-primero (TRUNCATE afirmacion borra los vectores que ya puso
     ingesta --nube) y recien despues re-embebe; correrlo sin poder re-embeber dejaria el
     corpus entero sin vector y aec_search caeria a ILIKE. No se destruye lo que no se puede
@@ -145,7 +145,7 @@ def rebuild_projection(engine, with_embeddings: bool = True) -> dict:
     if with_embeddings and not embeddings.available():
         raise RuntimeError(
             "rebuild con embeddings pedido pero el embedder no esta disponible "
-            "(GEMINI_API_KEY ausente/inactiva): abortado ANTES de truncar, el corpus "
+            "(AEC_API_KEY ausente/inactiva): abortado ANTES de truncar, el corpus "
             "existente queda intacto. Para un rebuild estructural sin vectores pasa "
             "--no-embeddings de forma explicita."
         )
@@ -250,7 +250,7 @@ def _build_embeddings(engine) -> dict:
     silencio -- ese fue el incidente 2026-11-12 (rebuild-on-boot dejo 97/98 sin aviso).
     """
     if not embeddings.available():
-        logger.warning("GEMINI_API_KEY ausente: aec_search caera a ILIKE (sin embeddings)")
+        logger.warning("AEC_API_KEY ausente: aec_search caera a ILIKE (sin embeddings)")
         return {"embebidas": 0, "fallidas": 0, "fallidas_ids": []}
 
     with engine.connect() as cx:
@@ -283,7 +283,7 @@ def embed_missing(engine) -> dict:
     Sigue siendo escritura en produccion: exige autorizacion del Guardian (dir. 5).
     """
     if not embeddings.available():
-        logger.warning("GEMINI_API_KEY ausente: no se puede rellenar embeddings (no-op)")
+        logger.warning("AEC_API_KEY ausente: no se puede rellenar embeddings (no-op)")
         return {"candidatas": 0, "embebidas": 0, "fallidas": 0}
 
     with engine.connect() as cx:
