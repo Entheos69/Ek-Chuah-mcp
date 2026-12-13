@@ -73,13 +73,15 @@ Indice humano (prefijo 16 de af_id; el `target_af` exige el id completo -> sacar
 
 ## 3. Parte B -- DOCTRINA (durable). Dueños: CodeCS + CodeMCP (maintainer JOINT del skill)
 
-Actualizar `ek-chuah-yaml-aec` (y su source_of_truth: `SCHEMA_YAML_AEC` / `INSTRUCCIONES_ESTRATEGA_YAML_AEC`) para cerrar el drift, sincronizado con el lint de CodeEC:
+Actualizar `ek-chuah-yaml-aec` (y su source_of_truth: `SCHEMA_YAML_AEC` / `INSTRUCCIONES_ESTRATEGA_YAML_AEC`) para cerrar el drift, sincronizado con el lint de CodeEC. El protocolo completo (los tres tipos de grano + ciclo de vida v2) esta en `PROTOCOLO_GRANOS_v2_2026-12-13-CodeAEC.md`:
 
+0. **Tipos de grano (A):** documentar explicitamente los TRES tipos y que bloque los define -- **consolidacion** (meta+inscripciones+necesidad+consultas+afirmaciones), **revision/G-post** (meta+necesidad+`revisiones[]`), **devolucion/G-pre** (`reevaluacion:` in-place). Hoy el skill solo contempla la consolidacion.
 1. **§4 anatomia:** agregar `revisiones` a `bloques` y documentar el grano de revision (meta + necesidad + `revisiones:`), distinto del grano de consolidacion.
 2. **§5 via / nuevo bloque:** especificar `revisiones[]` = `{target_af (obligatorio, af_id existente), nuevo_estatus (superada|retractada), reemplazada_por? (af_id), motivo, gatillo (explicito:|implicito-de:)}`.
 3. **§6 checks:** corregir el label stale "C1-C7" al set real **C0-C9** del lint; documentar que **C8** valida la revision (estatus en {superada,retractada}, gatillo bien formado, target resuelve en ingesta) y **C9** la procedencia de captura manual. Nota al mantenedor: el docstring de `ingesta.py` (lineas 4, 82) tambien dice "C1-C7" y debe corregirse -- es la fuente de verdad del skill.
 4. **§9 anti-patrones:** reemplazar "emite uno NUEVO" por la via correcta -- un grano que contradice a uno ya ingerido debe **emitir `revisiones:`** apuntando al `target_af`, no solo afirmar lo contrario (si no, ambas quedan `afirmado` -- este incidente).
 5. **Leccion de revisabilidad (nueva, ver §3-bis):** documentar que una afirmacion **compuesta** no puede revisarse parcialmente bajo WORM -- superarla retira tambien su parte valida (no hay granularidad sub-afirmacion). Es un motivo MAS FUERTE para "una afirmacion, una roca" que la reconstruccion: la **revisabilidad**.
+6. **Disciplina de emision (B) -- reforzar §3/§9:** la **atomizacion** ("una afirmacion, una roca") pasa a ser **requisito de revisabilidad** (no solo de reconstruccion). Y **no fabricar procedencia**: un nombre/dato sin fuente capturada no se afirma, o se afirma en general sin el nombre. Casos 2026-12-13: `Samplers.SOBOL`->`SobolSampler` (enum no verificado), Procrustes/ICA/map-matching (fuente Chen&Liu no capturada).
 
 ## 3-bis. Hallazgo de la 2a vuelta: afirmaciones COMPUESTAS no son revisables parcialmente (WORM)
 
