@@ -70,4 +70,23 @@ Tambien puedes verificar por el lector: `aec_search("<tema>")` -> cada hit trae 
 Tras la ingesta: `aec_search("<tema reconsiderado>")` ya no devuelve la vieja como hit
 vigente; `aec_get_via(<af_id viejo>)` muestra `reconsideracion` con tu motivo.
 
+## Recomendaciones para el Estratega(t+1) (de esta ronda, para que no se repita)
+
+1. **Atomiza en la emision -- es la causa raiz.** Esta revision existe porque dos afs del
+   12-08 se emitieron **compuestas** (cabeza valida + cola objetada en un solo `txt`) y el
+   WORM despues no deja partirlas. Una naturaleza = una roca = una afirmacion. No es estilo:
+   una af compuesta **no es revisable parcialmente** (superar la cola retira la cabeza). Ya
+   esta en el skill §3/§9; cumplelo al emitir y no habra que re-afirmar cabezas luego.
+2. **Editar un grano in-place (devolucion) exige confirmar G-pre, no "mismo dia".** El
+   discriminador es la **durabilidad** (¿sus eventos ya estan en el log WORM?), no el
+   calendario. Antes de editar el mismo archivo, verifica (o pide a CodeEC) que el grano
+   NO se ha vuelto durable. Si ya es G-post: emite uno NUEVO, no pises el archivo.
+3. **Cita los checks contra el lint vivo, no de memoria.** El verbatim de `aec_verify` son
+   **V1/V2/V3**; su C8 es el mismo de revisiones que `ingesta` (delegado, sin drift). No hay
+   "dos C8". La autoridad es el lint (`ingesta.py` C0-C9), como dice tu propio skill.
+
+**Conserva esto (lo hiciste bien):** no fabricar procedencia (dropear `Samplers.SOBOL` no
+verificado y los nombres sin fuente Chen&Liu); dejar `reemplazada_por` null en vez de
+inventar un `af_id`; declarar `gatillo: implicito-de:` honesto.
+
 -- Preparada por CodeAEC (lector C3) el 2026-12-13. Detalle completo: SOL_REVISION_GPOST_SKILL_YAML_AEC_2026-12-13-CodeAEC.md
