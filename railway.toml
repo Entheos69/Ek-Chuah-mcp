@@ -5,6 +5,11 @@ dockerfilePath = "Dockerfile"
 [deploy]
 startCommand = "python server.py"
 healthcheckPath = "/health"
-healthcheckTimeout = 30
+# El arranque con AEC_REBUILD_ON_BOOT=1 re-embebe ~177 afirmaciones (Gemini) DENTRO del
+# lifespan, ANTES de empezar a escuchar: puede tardar >30s y el healthcheck mataba el deploy
+# (incidente 2026-12-13: el lector empezo a escuchar ~5s despues de cerrarse la ventana de
+# 30s). Margen amplio. Fix de fondo: apagar AEC_REBUILD_ON_BOOT en el servicio lector (el
+# boot deja de reconstruir y escucha de inmediato; los vectores los pone ingesta --nube).
+healthcheckTimeout = 180
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 3
